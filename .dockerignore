@@ -1,0 +1,14 @@
+dist/
+build/
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.git/
+.gitignore
+data/app.log
+data/backup.pkl
+data/report.xlsx
+data/receipts/
+data/tickets/

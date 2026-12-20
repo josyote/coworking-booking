@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.idea/
+.pytest_cache/
+build/
+dist/
+data/app.log
+data/backup.pkl
+data/report.xlsx
+data/receipts/
+data/tickets/

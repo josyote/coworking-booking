@@ -1,0 +1,56 @@
+[
+  {
+    "id": "89a20fbe",
+    "type": "meeting_room",
+    "name": "Переговорная «Альфа»",
+    "price_per_hour": 25.0,
+    "description": "",
+    "capacity": 6,
+    "equipment": "Проектор, доска"
+  },
+  {
+    "id": "fa33a9ba",
+    "type": "meeting_room",
+    "name": "Переговорная «Бета»",
+    "price_per_hour": 18.0,
+    "description": "",
+    "capacity": 4,
+    "equipment": "Телевизор, доска"
+  },
+  {
+    "id": "49501662",
+    "type": "meeting_room",
+    "name": "Переговорная «Гамма»",
+    "price_per_hour": 40.0,
+    "description": "",
+    "capacity": 10,
+    "equipment": "Проектор, ВКС, флипчарт"
+  },
+  {
+    "id": "1cd1507e",
+    "type": "desk",
+    "name": "Рабочее место A-01",
+    "price_per_hour": 7.0,
+    "description": "",
+    "zone": "A",
+    "has_monitor": true
+  },
+  {
+    "id": "26523a4a",
+    "type": "desk",
+    "name": "Рабочее место A-02",
+    "price_per_hour": 7.0,
+    "description": "",
+    "zone": "A",
+    "has_monitor": true
+  },
+  {
+    "id": "89fc63f6",
+    "type": "desk",
+    "name": "Рабочее место B-01",
+    "price_per_hour": 5.0,
+    "description": "",
+    "zone": "B",
+    "has_monitor": false
+  }
+]

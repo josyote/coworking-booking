@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Coworking Booking — документация</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+          max-width: 1100px; margin: 0 auto; padding: 32px 24px; color: #1f2937; line-height: 1.5; }
+  h1 { font-size: 28px; margin-bottom: 4px; }
+  h2 { font-size: 18px; margin-top: 32px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .sub { color: #6b7280; margin-top: -8px; }
+  .lead { color: #4b5563; }
+  nav ul { columns: 2; }
+  a { color: #3730a3; }
+  pre { background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 8px;
+         padding: 16px; overflow-x: auto; font-size: 12px; line-height: 1.35; }
+  @media (max-width: 700px) { nav ul { columns: 1; } }
+</style>
+</head>
+<body>
+<h1>Coworking Booking — документация API</h1>
+<p class="lead">Сгенерировано модулем <code>pydoc</code> из исходного кода проекта.</p>
+<nav><h2>Содержание</h2><ul>
+<li><a href="#coworking_core">coworking_core</a> — Ядро: модели, валидаторы, хранилище, журналирование</li><li><a href="#coworking_core-models">coworking_core.models</a> — Модели предметной области</li><li><a href="#coworking_core-validators">coworking_core.validators</a> — Валидаторы RegEx</li><li><a href="#coworking_core-storage">coworking_core.storage</a> — Хранилище JSON / Pickle (Singleton)</li><li><a href="#coworking_core-logger">coworking_core.logger</a> — Журналирование с ротацией</li><li><a href="#services-export_service">services.export_service</a> — Экспорт Excel / Word / PDF</li><li><a href="#services-i18n">services.i18n</a> — Локализация RU / EN</li><li><a href="#ui-login_view">ui.login_view</a> — Экран входа</li><li><a href="#ui-client_view">ui.client_view</a> — Интерфейс клиента</li><li><a href="#ui-admin_view">ui.admin_view</a> — Интерфейс администратора</li><li><a href="#main">main</a> — Точка входа</li>
+</ul></nav>
+<section id="coworking_core"><h2>coworking_core</h2><p class="sub">Ядро: модели, валидаторы, хранилище, журналирование</p><pre>Python Library Documentation: package coworking_core
+
+NAME
+    coworking_core - Ядро приложения Coworking Booking.
+
+DESCRIPTION
+    Содержит модели предметной области, валидаторы, хранилище и журналирование.
+
+PACKAGE CONTENTS
+    logger
+    models
+    storage
+    validators
+
+CLASSES
+    abc.ABC(builtins.object)
+        coworking_core.models.Workspace
+            coworking_core.models.Desk
+            coworking_core.models.MeetingRoom
+    builtins.object
+        coworking_core.models.Booking
+        coworking_core.models.User
+        coworking_core.models.WorkspaceFactory
+        coworking_core.storage.StorageManager
+
+    class Booking(builtins.object)
+     |  Booking(user_id: &#x27;str&#x27;, workspace_id: &#x27;str&#x27;, date: &#x27;date&#x27;, start_time: &#x27;time&#x27;, duration_hours: &#x27;float&#x27;, total_price: &#x27;float&#x27;, status: &#x27;str&#x27; = &#x27;active&#x27;, id: &#x27;str&#x27; = &lt;factory&gt;, created_at: &#x27;datetime&#x27; = &lt;factory&gt;) -&gt; None
+     |
+     |  Бронирование пространства клиентом.
+     |
+     |  Methods defined here:
+     |
+     |  __eq__(self, other)
+     |      Return self==value.
+     |
+     |  __init__(self, user_id: &#x27;str&#x27;, workspace_id: &#x27;str&#x27;, date: &#x27;date&#x27;, start_time: &#x27;time&#x27;, duration_hours: &#x27;float&#x27;, total_price: &#x27;float&#x27;, status: &#x27;str&#x27; = &#x27;active&#x27;, id: &#x27;str&#x27; = &lt;factory&gt;, created_at: &#x27;datetime&#x27; = &lt;factory&gt;) -&gt; None
+     |      Initialize self.  See help(type(self)) for accurate signature.
+     |
+     |  __repr__(self)
+     |      Return repr(self).
+     |
+     |  end_datetime(self) -&gt; &#x27;datetime&#x27;
+     |      Возвращает дату и время окончания бронирования.
+     |
+     |  overlaps(self, other: &quot;&#x27;Booking&#x27;&quot;) -&gt; &#x27;bool&#x27;
+     |      Проверяет пересечение временных интервалов двух бронирований.
+     |
+     |  start_datetime(self) -&gt; &#x27;datetime&#x27;
+     |      Возвращает дату и время начала бронирования.
+     |
+     |  to_dict(self) -&gt; &#x27;dict[str, Any]&#x27;
+     |      Сериализует бронирование в словарь.
+     |
+     |  ----------------------------------------------------------------------
+     |  Class methods defined here:
+     |
+     |  from_dict(data: &#x27;dict[str, Any]&#x27;) -&gt; &quot;&#x27;Booking&#x27;&quot;
+     |      Восстанавливает бронирование из словаря.
+     |
+     |  ----------------------------------------------------------------------
+     |  Readonly properties defined here:
+     |
+     |  is_future
+     |      Бронирование относится к будущему времени.
+     |
+     |  ----------------------------------------------------------------------
+     |  Data descriptors defined here:
+     |
+     |  __dict__
+     |      dictionary for instance variables
+     |
+     |  __weakref__
+     |      list of weak references to the object
+     |
+     |  ----------------------------------------------------------------------
+     |  Data and other attributes defined here:
+     |
+     |  __annotations__ = {&#x27;created_at&#x27;: &#x27;datetime&#x27;, &#x27;date&#x27;: &#x27;date&#x27;, &#x27;duration...
+     |
+     |  __dataclass_fields__ = {&#x27;created_at&#x27;: Field(name=&#x27;created_at&#x27;,type=&#x27;da...
+     |
+     |  __dataclass_params__ = _DataclassParams(init=True,repr=True,eq=True,or...
+     |
+     |  __hash__ = None
+     |
+     |  __match_args__ = (&#x27;user_id&#x27;, &#x27;workspace_id&#x27;, &#x27;date&#x27;, &#x27;start_time&#x27;, &#x27;du...
+     |
+     |  status = &#x27;active&#x27;
+
+    class Desk(Workspace)
+     |  Desk(name: &#x27;str&#x27;, price_per_hour: &#x27;float&#x27;, id: &#x27;str&#x27; = &lt;factory&gt;, description: &#x27;str&#x27; = &#x27;&#x27;, zone: &#x27;str&#x27; = &#x27;A&#x27;, has_monitor: &#x27;bool&#x27; = False) -&gt; None
+     |
+     |  Рабочее место в коворкинге.
+     |
+     |  Method resolution order:
+     |      Desk
+     |      Workspace
+     |      abc.ABC
+     |      builtins.object
+     |
+     |  Methods defined here:
+     |
+     |  __eq__(self, other)
+     |      Return self==value.
+     |
+     |  __init__(self, name: &#x27;str&#x27;, price_per_hour: &#x27;float&#x27;, id: &#x27;str&#x27; = &lt;factory&gt;, description: &#x27;str&#x27; = &#x27;&#x27;, zone: &#x27;str&#x27; = &#x27;A&#x27;, has_monitor: &#x27;bool&#x27; = False) -&gt; None
+     |      Initialize self.  See help(type(self)) for accurate signature.
+     |
+     |  __repr__(self)
+     |      Return repr(self).
+     |
+     |  calculate_price(self, hours: &#x27;float&#x27;) -&gt; &#x27;float&#x27;
+     |      Стоимость рабочего места: скидка 10% при бронировании от 4 часов.
+     |
+     |  get_type(self) -&gt; &#x27;str&#x27;
+     |      Возвращает тип пространства.
+     |
+     |  to_dict(self) -&gt; &#x27;dict[str, Any]&#x27;
+     |      Сериализует рабочее место в словарь.
+     |
+     |  ----------------------------------------------------------------------
+     |  Data and other attributes defined here:
+     |
+     |  __abstractmethods__ = frozenset()
+     |
+     |  __annotations__ = {&#x27;has_monitor&#x27;: &#x27;bool&#x27;, &#x27;zone&#x27;: &#x27;str&#x27;}
+     |
+     |  __dataclass_fields__ = {&#x27;description&#x27;: Field(name=&#x27;description&#x27;,type=&#x27;...
+     |
+     |  __dataclass_params__ = _DataclassParams(init=True,repr=True,eq=True,or...
+     |
+     |  __hash__ = None
+     |
+     |  __match_args__ = (&#x27;name&#x27;, &#x27;price_per_hour&#x27;, &#x27;id&#x27;, &#x27;description&#x27;, &#x27;zone...
+     |
+     |  has_monitor = False
+     |
+     |  zone = &#x27;A&#x27;
+     |
+     |  ----------------------------------------------------------------------
+     |  Data descriptors inherited from Workspace:
+     |
+     |  __dict__
+     |      dictionary for instance variables
+     |
+     |  __weakref__
+     |      list of weak references to the object
+     |
+     |  ----------------------------------------------------------------------
+     |  Data and other attributes inherited from Workspace:
+     |
+     |  description = &#x27;&#x27;
+
+    class MeetingRoom(Workspace)
+     |  MeetingRoom(name: &#x27;str&#x27;, price_per_hour: &#x27;float&#x27;, id: &#x27;str&#x27; = &lt;factory&gt;, description: &#x27;str&#x27; = &#x27;&#x27;, capacity: &#x27;int&#x27; = 4, equipment: &#x27;str&#x27; = &#x27;&#x27;) -&gt; None
+     |
+     |  Переговорная комната.
+     |
+     |  Method resolution order:
+     |      MeetingRoom
+     |      Workspace
+     |      abc.ABC
+     |      builtins.object
+     |
+     |  Methods defined here:
+     |
+     |  __eq__(self, other)
+     |      Return self==value.
+     |
+     |  __init__(self, name: &#x27;str&#x27;, price_per_hour: &#x27;float&#x27;, id: &#x27;str&#x27; = &lt;factory&gt;, description: &#x27;str&#x27; = &#x27;&#x27;, capacity: &#x27;int&#x27; = 4, equipment: &#x27;str&#x27; = &#x27;&#x27;) -&gt; None
+     |      Initialize self.  See help(type(self)) for accurate signature.
+     |
+     |  __repr__(self)
+     |      Return repr(self).
+     |
+     |  calculate_price(self, hours: &#x27;float&#x27;) -&gt; &#x27;float&#x27;
+     |      Стоимость переговорной: цена за час умножается на часы.
+     |
+     |  get_type(self) -&gt; &#x27;str&#x27;
+     |      Возвращает тип пространства.
+     |
+     |  to_dict(self) -&gt; &#x27;dict[str, Any]&#x27;
+     |      Сериализует переговорную в словарь.
+     |
+     |  ----------------------------------------------------------------------
+     |  Data and other attributes defined here:
+     |
+     |  __abstractmethods__ = frozenset()
+     |
+     |  __annotations__ = {&#x27;capacity&#x27;: &#x27;int&#x27;, &#x27;equipment&#x27;: &#x27;str&#x27;}
+     |
+     |  __dataclass_fields__ = {&#x27;capacity&#x27;: Field(name=&#x27;capacity&#x27;,type=&#x27;int&#x27;,d...
+     |
+     |  __dataclass_params__ = _DataclassParams(init=True,repr=True,eq=True,or...
+     |
+     |  __hash__ = None
+     |
+     |  __match_args__ = (&#x27;name&#x27;, &#x27;price_per_hour&#x27;, &#x27;id&#x27;, &#x27;description&#x27;, &#x27;capa...
+     |
+     |  capacity = 4
+     |
+     |  equipment = &#x27;&#x27;
+     |
+     |  ----------------------------------------------------------------------
+     |  Data descriptors inherited from Workspace:
+     |
+     |  __dict__
+     |      dictionary for instance variables
+     |
+     |  __weakref__
+     |      list of weak references to the object
+     |
+     |  ----------------------------------------------------------------------
+     |  Data and other attributes inherited from Workspace:
+     |
+     |  description = &#x27;&#x27;
+
+    class StorageManager(builtins.object)
+     |  StorageManager(data_dir: &#x27;str | Path | None&#x27; = None) -&gt; &quot;&#x27;StorageManager&#x27;&quot;
+     |
+     |  Синглтон-хранилище всех данных приложения.
+     |
+     |  Данные сохраняются в три JSON-файла в каталоге ``data``:
+     |  ``users.json``, ``workspaces.json``, ``bookings.json``.
+     |  Резервная копия состояния сохраняется в бинарный ``backup.pkl``.
+     |
+     |  Methods defined here:
+     |
+     |  __init__(self, data_dir: &#x27;str | Path | None&#x27; = None) -&gt; &#x27;None&#x27;
+     |      Initialize self.  See help(type(self)) for accurate signature.
+     |
+     |  add_workspace(self, workspace: &#x27;Workspace&#x27;) -&gt; &#x27;Workspace&#x27;
+     |      Добавляет пространство в хранилище.
+     |
+     |  authenticate(self, email: &#x27;str&#x27;, password: &#x27;str&#x27;) -&gt; &#x27;User | None&#x27;
+     |      Проверяет email и пароль. Возвращает пользователя или None.
+     |
+     |  cancel_booking(self, booking_id: &#x27;str&#x27;, user: &#x27;User&#x27;) -&gt; &#x27;Booking&#x27;
+     |      Отменяет бронирование (клиент — только своё и будущее, админ — любое).
+     |
+     |  create_backup(self) -&gt; &#x27;Path&#x27;
+     |      Создаёт бинарную резервную копию состояния в backup.pkl.
+     |
+     |  create_booking(self, user: &#x27;User&#x27;, workspace_id: &#x27;str&#x27;, booking_date: &#x27;date&#x27;, start_time: &#x27;time&#x27;, duration_hours: &#x27;float&#x27;) -&gt; &#x27;Booking&#x27;
+     |      Создаёт бронирование после проверки правил и конфликтов.
+     |
+     |  delete_workspace(self, workspace_id: &#x27;str&#x27;) -&gt; &#x27;None&#x27;
+     |      Удаляет пространство, если на него нет активных бронирований.
+     |
+     |  find_user_by_email(self, email: &#x27;str&#x27;) -&gt; &#x27;User | None&#x27;
+     |      Ищет пользователя по email.
+     |
+     |  get_all_bookings(self) -&gt; &#x27;list[Booking]&#x27;
+     |      Возвращает все бронирования.
+     |
+     |  get_user_bookings(self, user_id: &#x27;str&#x27;) -&gt; &#x27;list[Booking]&#x27;
+     |      Возвращает бронирования пользователя.
+     |
+     |  get_workspace(self, workspace_id: &#x27;str&#x27;) -&gt; &#x27;Workspace | None&#x27;
+     |      Возвращает пространство по id.
+     |
+     |  is_slot_free(self, workspace_id: &#x27;str&#x27;, booking_date: &#x27;date&#x27;, start_time: &#x27;time&#x27;, duration_hours: &#x27;float&#x27;) -&gt; &#x27;bool&#x27;
+     |      Проверяет отсутствие пересечений с активными бронированиями.
+     |
+     |  load(self) -&gt; &#x27;None&#x27;
+     |      Загружает данные из JSON-файлов; при первом запуске создаёт начальные.
+     |
+     |  register_user(self, name: &#x27;str&#x27;, email: &#x27;str&#x27;, password: &#x27;str&#x27;) -&gt; &#x27;User&#x27;
+     |      Регистрирует нового клиента после проверки полей.
+     |
+     |  restore_backup(self) -&gt; &#x27;None&#x27;
+     |      Восстанавливает состояние из backup.pkl.
+     |
+     |  save(self) -&gt; &#x27;None&#x27;
+     |      Сохраняет все данные в JSON-файлы.
+     |
+     |  update_user(self, user: &#x27;User&#x27;, name: &#x27;str | None&#x27; = None, password: &#x27;str | None&#x27; = None) -&gt; &#x27;User&#x27;
+     |      Обновляет имя и/или пароль пользователя.
+     |
+     |  update_workspace(self, workspace_id: &#x27;str&#x27;, **fields) -&gt; &#x27;Workspace&#x27;
+     |      Изменяет поля пространства.
+     |
+     |  ----------------------------------------------------------------------
+     |  Class methods defined here:
+     |
+     |  reset_instance() -&gt; &#x27;None&#x27;
+     |      Сбрасывает синглтон (используется в тестах).
+     |
+     |  ----------------------------------------------------------------------
+     |  Static methods defined here:
+     |
+     |  __new__(cls, data_dir: &#x27;str | Path | None&#x27; = None) -&gt; &quot;&#x27;StorageManager&#x27;&quot;
+     |      Create and return a new object.  See help(type) for accurate signature.
+     |
+     |  ----------------------------------------------------------------------
+     |  Data descriptors defined here:
+     |
+     |  __dict__
+     |      dictionary for instance variables
+     |
+     |  __weakref__
+     |      list of weak references to the object
+     |
+     |  ----------------------------------------------------------------------
+     |  Data and other attributes defined here:
+     |
+     |  __annotations__ = {&#x27;_instance&#x27;: &quot;&#x27;StorageManager | None&#x27;&quot;}
+
+    class User(builtins.object)
+     |  User(name: &#x27;str&#x27;, email: &#x27;str&#x27;, password_hash: &#x27;str&#x27;, role: &#x27;str&#x27; = &#x27;client&#x27;, id: &#x27;str&#x27; = &lt;factory&gt;) -&gt; None
+     |
+     |  Пользователь приложения (клиент или администратор).
+     |
+     |  Methods defined here:
+     |
+     |  __eq__(self, other)
+     |      Return self==value.
+     |
+     |  __init__(self, name: &#x27;str&#x27;, email: &#x27;str&#x27;, password_hash: &#x27;str&#x27;, role: &#x27;str&#x27; = &#x27;client&#x27;, id: &#x27;str&#x27; = &lt;factory&gt;) -&gt; None
+     |      Initialize self.  See help(type(self)) for accurate signature.
+     |
+     |  __repr__(self)
+     |      Return repr(self).
+     |
+     |  check_password(self, password: &#x27;str&#x27;) -&gt; &#x27;bool&#x27;
+     |      Проверяет пароль пользователя.
+     |
+     |  to_dict(self) -&gt; &#x27;dict[str, Any]&#x27;
+     |      Сериализует пользователя в словарь.
+     |
+     |  ----------------------------------------------------------------------
+     |  Class methods defined here:
+     |
+     |  create(name: &#x27;str&#x27;, email: &#x27;str&#x27;, password: &#x27;str&#x27;, role: &#x27;str&#x27; = &#x27;client&#x27;) -&gt; &quot;&#x27;User&#x27;&quot;
+     |      Создаёт пользователя с хешированным паролем.
+     |
+     |  from_dict(data: &#x27;dict[str, Any]&#x27;) -&gt; &quot;&#x27;User&#x27;&quot;
+     |      Восстанавливает пользователя из словаря.
+     |
+     |  ----------------------------------------------------------------------
+     |  Readonly properties defined here:
+     |
+     |  is_admin
+     |      Является ли пользователь администратором.
+     |
+     |  ----------------------------------------------------------------------
+     |  Data descriptors defined here:
+     |
+     |  __dict__
+     |      dictionary for instance variables
+     |
+     |  __weakref__
+     |      list of weak references to the object
+     |
+     |  ----------------------------------------------------------------------
+     |  Data and other attributes defined here:
+     |
+     |  __annotations__ = {&#x27;email&#x27;: &#x27;str&#x27;, &#x27;id&#x27;: &#x27;str&#x27;, &#x27;name&#x27;: &#x27;str&#x27;, &#x27;passwo...
+     |
+     |  __dataclass_fields__ = {&#x27;email&#x27;: Field(name=&#x27;email&#x27;,type=&#x27;str&#x27;,default...
+     |
+     |  __dataclass_params__ = _DataclassParams(init=True,repr=True,eq=True,or...
+     |
+     |  __hash__ = None
+     |
+     |  __match_args__ = (&#x27;name&#x27;, &#x27;email&#x27;, &#x27;password_hash&#x27;, &#x27;role&#x27;, &#x27;id&#x27;)
+     |
+     |  role = &#x27;client&#x27;
+
+    class Workspace(abc.ABC)
+     |  Workspace(name: &#x27;str&#x27;, price_per_hour: &#x27;float&#x27;, id: &#x27;str&#x27; = &lt;factory&gt;, description: &#x27;str&#x27; = &#x27;&#x27;) -&gt; None
+     |
+     |  Абстрактный класс бронируемого пространства коворкинга.
+     |
+     |  Method resolution order:
+     |      Workspace
+     |      abc.ABC
+     |      builtins.object
+     |
+     |  Methods defined here:
+     |
+     |  __eq__(self, other)
+     |      Return self==value.
+     |
+     |  __init__(self, name: &#x27;str&#x27;, price_per_hour: &#x27;float&#x27;, id: &#x27;str&#x27; = &lt;factory&gt;, description: &#x27;str&#x27; = &#x27;&#x27;) -&gt; None
+     |      Initialize self.  See help(type(self)) for accurate signature.
+     |
+     |  __repr__(self)
+     |      Return repr(self).
+     |
+     |  calculate_price(self, hours: &#x27;float&#x27;) -&gt; &#x27;float&#x27;
+     |      Рассчитывает стоимость бронирования за указанное число часов.
+     |
+     |  get_type(self) -&gt; &#x27;str&#x27;
+     |      Возвращает тип пространства.
+     |
+     |  to_dict(self) -&gt; &#x27;dict[str, Any]&#x27;
+     |      Сериализует пространство в словарь.
+     |
+     |  ----------------------------------------------------------------------
+     |  Data descriptors defined here:
+     |
+     |  __dict__
+     |      dictionary for instance variables
+     |
+     |  __weakref__
+     |      list of weak references to the object
+     |
+     |  ----------------------------------------------------------------------
+     |  Data and other attributes defined here:
+     |
+     |  __abstractmethods__ = frozenset({&#x27;calculate_price&#x27;, &#x27;get_type&#x27;})
+     |
+     |  __annotations__ = {&#x27;description&#x27;: &#x27;str&#x27;, &#x27;id&#x27;: &#x27;str&#x27;, &#x27;name&#x27;: &#x27;str&#x27;, &#x27;...
+     |
+     |  __dataclass_fields__ = {&#x27;description&#x27;: Field(name=&#x27;description&#x27;,type=&#x27;...
+     |
+     |  __dataclass_params__ = _DataclassParams(init=True,repr=True,eq=True,or...
+     |
+     |  __hash__ = None
+     |
+     |  __match_args__ = (&#x27;name&#x27;, &#x27;price_per_hour&#x27;, &#x27;id&#x27;, &#x27;description&#x27;)
+     |
+     |  description = &#x27;&#x27;
+
+    class WorkspaceFactory(builtins.object)
+     |  Фабрика создания пространств по типу.
+     |
+     |  Static methods defined here:
+     |
+     |  create(kind: &#x27;str&#x27;, **kwargs: &#x27;Any&#x27;) -&gt; &#x27;Workspace&#x27;
+     |      Создаёт переговорную или рабочее место по строковому типу.
+     |
+     |  from_dict(data: &#x27;dict[str, Any]&#x27;) -&gt; &#x27;Workspace&#x27;
+     |      Восстанавливает пространство из словаря (с полем type).
+     |
+     |  ----------------------------------------------------------------------
+     |  Data descriptors defined here:
+     |
+     |  __dict__
+     |      dictionary for instance variables
+     |
+     |  __weakref__
+     |      list of weak references to the object
+
+FUNCTIONS
+    get_logger(data_dir: &#x27;str | Path&#x27;) -&gt; &#x27;logging.Logger&#x27;
+        Возвращает логгер приложения с RotatingFileHandler в data/app.log.
+
+        Args:
+            data_dir: Каталог данных приложения.
+
+        Returns:
+            Настроенный логгер.
+
+    validate_email(value: &#x27;str&#x27;) -&gt; &#x27;tuple[bool, str]&#x27;
+        Проверяет email пользователя.
+
+    validate_name(value: &#x27;str&#x27;) -&gt; &#x27;tuple[bool, str]&#x27;
+        Проверяет имя пользователя.
+
+        Returns:
+            Кортеж (успех, код ошибки).
+
+    validate_password(value: &#x27;str&#x27;) -&gt; &#x27;tuple[bool, str]&#x27;
+        Проверяет пароль: не менее 6 символов, буква и цифра.
+
+DATA
+    __all__ = [&#x27;Booking&#x27;, &#x27;Desk&#x27;, &#x27;MeetingRoom&#x27;, &#x27;StorageManager&#x27;, &#x27;User&#x27;,...
+
+FILE
+    coworking_core/__init__.py
+
+</pre></section><section id="coworking_core-models"><h2>coworking_core.models</h2><p class="sub">Модели предметной области</p><pre>Python Library Documentation: module coworking_core.models in coworking_core
+
+NAME
+    coworking_core.models - Модели предметной области: пользователи, пространства и бронирования.
+
+CLASSES
+    abc.ABC(builtins.object)
+        Workspace
+            Desk
+            MeetingRoom
+    builtins.object
+        Booking
+        User
+        WorkspaceFactory
+
+    class Booking(builtins.object)
+     |  Booking(user_id: &#x27;str&#x27;, workspace_id: &#x27;str&#x27;, date: &#x27;date&#x27;, start_time: &#x27;time&#x27;, duration_hours: &#x27;float&#x27;, total_price: &#x27;float&#x27;, status: &#x27;str&#x27; = &#x27;active&#x27;, id: &#x27;str&#x27; = &lt;factory&gt;, created_at: &#x27;datetime&#x27; = &lt;factory&gt;) -&gt; None
+     |
+     |  Бронирование пространства клиентом.
+     |
+     |  Methods defined here:
+     |
+     |  __eq__(self, other)
+     |      Return self==value.
+     |
+     |  __init__(self, user_id: &#x27;str&#x27;, workspace_id: &#x27;str&#x27;, date: &#x27;date&#x27;, start_time: &#x27;time&#x27;, duration_hours: &#x27;float&#x27;, total_price: &#x27;float&#x27;, status: &#x27;str&#x27; = &#x27;active&#x27;, id: &#x27;str&#x27; = &lt;factory&gt;, created_at: &#x27;datetime&#x27; = &lt;factory&gt;) -&gt; None
+     |      Initialize self.  See help(type(self)) for accurate signature.
+     |
+     |  __repr__(self)
+     |      Return repr(self).
+     |
+     |  end_datetime(self) -&gt; &#x27;datetime&#x27;
+     |      Возвращает дату и время окончания бронирования.
+     |
+     |  overlaps(self, other: &quot;&#x27;Booking&#x27;&quot;) -&gt; &#x27;bool&#x27;
+     |      Проверяет пересечение временных интервалов двух бронирований.
+     |
+     |  start_datetime(self) -&gt; &#x27;datetime&#x27;
+     |      Возвращает дату и время начала бронирования.
+     |
+     |  to_dict(self) -&gt; &#x27;dict[str, Any]&#x27;
+     |      Сериализует бронирование в словарь.
+     |
+     |  ----------------------------------------------------------------------
+     |  Class methods defined here:
+     |
+     |  from_dict(data: &#x27;dict[str, Any]&#x27;) -&gt; &quot;&#x27;Booking&#x27;&quot;
+     |      Восстанавливает бронирование из словаря.
+     |
+     |  ----------------------------------------------------------------------
+     |  Readonly properties defined here:
+     |
+     |  is_future
+     |      Бронирование относится к будущему времени.
+     |
+     |  ----------------------------------------------------------------------
+     |  Data descriptors defined here:
+     |
+     |  __dict__
+     |      dictionary for instance variables
+     |
+     |  __weakref__
+     |      list of weak references to the object
+     |
+     |  ----------------------------------------------------------------------
+     |  Data and other attributes defined here:
+     |
+     |  __annotations__ = {&#x27;created_at&#x27;: &#x27;datetime&#x27;, &#x27;date&#x27;: &#x27;date&#x27;, &#x27;duration...
+     |
+     |  __dataclass_fields__ = {&#x27;created_at&#x27;: Field(name=&#x27;created_at&#x27;,type=&#x27;da...
+     |
+     |  __dataclass_params__ = _DataclassParams(init=True,repr=True,eq=True,or...
+     |
+     |  __hash__ = None
+     |
+     |  __match_args__ = (&#x27;user_id&#x27;, &#x27;workspace_id&#x27;, &#x27;date&#x27;, &#x27;start_time&#x27;, &#x27;du...
+     |
+     |  status = &#x27;active&#x27;
+
+    class Desk(Workspace)
+     |  Desk(name: &#x27;str&#x27;, price_per_hour: &#x27;float&#x27;, id: &#x27;str&#x27; = &lt;factory&gt;, description: &#x27;str&#x27; = &#x27;&#x27;, zone: &#x27;str&#x27; = &#x27;A&#x27;, has_monitor: &#x27;bool&#x27; = False) -&gt; None
+     |
+     |  Рабочее место в коворкинге.
+     |
+     |  Method resolution order:
+     |      Desk
+     |      Workspace
+     |      abc.ABC
+     |      builtins.object
+     |
+     |  Methods defined here:
+     |
+     |  __eq__(self, other)
+     |      Return self==value.
+     |
+     |  __init__(self, name: &#x27;str&#x27;, price_per_hour: &#x27;float&#x27;, id: &#x27;str&#x27; = &lt;factory&gt;, description: &#x27;str&#x27; = &#x27;&#x27;, zone: &#x27;str&#x27; = &#x27;A&#x27;, has_monitor: &#x27;bool&#x27; = False) -&gt; None
+     |      Initialize self.  See help(type(self)) for accurate signature.
+     |
+     |  __repr__(self)
+     |      Return repr(self).
+     |
+     |  calculate_price(self, hours: &#x27;float&#x27;) -&gt; &#x27;float&#x27;
+     |      Стоимость рабочего места: скидка 10% при бронировании от 4 часов.
+     |
+     |  get_type(self) -&gt; &#x27;str&#x27;
+     |      Возвращает тип пространства.
+     |
+     |  to_dict(self) -&gt; &#x27;dict[str, Any]&#x27;
+     |      Сериализует рабочее место в словарь.
+     |
+     |  ----------------------------------------------------------------------
+     |  Data and other attributes defined here:
+     |
+     |  __abstractmethods__ = frozenset()
+     |
+     |  __annotations__ = {&#x27;has_monitor&#x27;: &#x27;bool&#x27;, &#x27;zone&#x27;: &#x27;str&#x27;}
+     |
+     |  __dataclass_fields__ = {&#x27;description&#x27;: Field(name=&#x27;description&#x27;,type=&#x27;...
+     |
+     |  __dataclass_params__ = _DataclassParams(init=True,repr=True,eq=True,or...
+     |
+     |  __hash__ = None
+     |
+     |  __match_args__ = (&#x27;name&#x27;, &#x27;price_per_hour&#x27;, &#x27;id&#x27;, &#x27;description&#x27;, &#x27;zone...
+     |
+     |  has_monitor = False
+     |
+     |  zone = &#x27;A&#x27;
+     |
+     |  ----------------------------------------------------------------------
+     |  Data descriptors inherited from Workspace:
+     |
+     |  __dict__
+     |      dictionary for instance variables
+     |
+     |  __weakref__
+     |      list of weak references to the object
+     |
+     |  ----------------------------------------------------------------------
+     |  Data and other attributes inherited from Workspace:
+     |
+     |  description = &#x27;&#x27;
+
+    class MeetingRoom(Workspace)
+     |  MeetingRoom(name: &#x27;str&#x27;, price_per_hour: &#x27;float&#x27;, id: &#x27;str&#x27; = &lt;factory&gt;, description: &#x27;str&#x27; = &#x27;&#x27;, capacity: &#x27;int&#x27; = 4, equipment: &#x27;str&#x27; = &#x27;&#x27;) -&gt; None
+     |
+     |  Переговорная комната.
+     |
+     |  Method resolution order:
+     |      MeetingRoom
+     |      Workspace
+     |      abc.ABC
+     |      builtins.object
+     |
+     |  Methods defined here:
+     |
+     |  __eq__(self, other)
+     |      Return self==value.
+     |
+     |  __init__(self, name: &#x27;str&#x27;, price_per_hour: &#x27;float&#x27;, id: &#x27;str&#x27; = &lt;factory&gt;, description: &#x27;str&#x27; = &#x27;&#x27;, capacity: &#x27;int&#x27; = 4, equipment: &#x27;str&#x27; = &#x27;&#x27;) -&gt; None
+     |      Initialize self.  See help(type(self)) for accurate signature.
+     |
+     |  __repr__(self)
+     |      Return repr(self).
+     |
+     |  calculate_price(self, hours: &#x27;float&#x27;) -&gt; &#x27;float&#x27;
+     |      Стоимость переговорной: цена за час умножается на часы.
+     |
+     |  get_type(self) -&gt; &#x27;str&#x27;
+     |      Возвращает тип пространства.
+     |
+     |  to_dict(self) -&gt; &#x27;dict[str, Any]&#x27;
+     |      Сериализует переговорную в словарь.
+     |
+     |  ----------------------------------------------------------------------
+     |  Data and other attributes defined here:
+     |
+     |  __abstractmethods__ = frozenset()
+     |
+     |  __annotations__ = {&#x27;capacity&#x27;: &#x27;int&#x27;, &#x27;equipment&#x27;: &#x27;str&#x27;}
+     |
+     |  __dataclass_fields__ = {&#x27;capacity&#x27;: Field(name=&#x27;capacity&#x27;,type=&#x27;int&#x27;,d...
+     |
+     |  __dataclass_params__ = _DataclassParams(init=True,repr=True,eq=True,or...
+     |
+     |  __hash__ = None
+     |
+     |  __match_args__ = (&#x27;name&#x27;, &#x27;price_per_hour&#x27;, &#x27;id&#x27;, &#x27;description&#x27;, &#x27;capa...
+     |
+     |  capacity = 4
+     |
+     |  equipment = &#x27;&#x27;
+     |
+     |  ----------------------------------------------------------------------
+     |  Data descriptors inherited from Workspace:
+     |
+     |  __dict__
+     |      dictionary for instance variables
+     |
+     |  __weakref__
+     |      list of weak references to the object
+     |
+     |  ----------------------------------------------------------------------
+     |  Data and other attributes inherited from Workspace:
+     |
+     |  description = &#x27;&#x27;
+
+    class User(builtins.object)
+     |  User(name: &#x27;str&#x27;, email: &#x27;str&#x27;, password_hash: &#x27;str&#x27;, role: &#x27;str&#x27; = &#x27;client&#x27;, id: &#x27;str&#x27; = &lt;factory&gt;) -&gt; None
+     |
+     |  Пользователь приложения (клиент или администратор).
+     |
+     |  Methods defined here:
+     |
+     |  __eq__(self, other)
+     |      Return self==value.
+     |
+     |  __init__(self, name: &#x27;str&#x27;, email: &#x27;str&#x27;, password_hash: &#x27;str&#x27;, role: &#x27;str&#x27; = &#x27;client&#x27;, id: &#x27;str&#x27; = &lt;factory&gt;) -&gt; None
+     |      Initialize self.  See help(type(self)) for accurate signature.
+     |
+     |  __repr__(self)
+     |      Return repr(self).
+     |
+     |  check_password(self, password: &#x27;str&#x27;) -&gt; &#x27;bool&#x27;
+     |      Проверяет пароль пользователя.
+     |
+     |  to_dict(self) -&gt; &#x27;dict[str, Any]&#x27;
+     |      Сериализует пользователя в словарь.
+     |
+     |  ----------------------------------------------------------------------
+     |  Class methods defined here:
+     |
+     |  create(name: &#x27;str&#x27;, email: &#x27;str&#x27;, password: &#x27;str&#x27;, role: &#x27;str&#x27; = &#x27;client&#x27;) -&gt; &quot;&#x27;User&#x27;&quot;
+     |      Создаёт пользователя с хешированным паролем.
+     |
+     |  from_dict(data: &#x27;dict[str, Any]&#x27;) -&gt; &quot;&#x27;User&#x27;&quot;
+     |      Восстанавливает пользователя из словаря.
+     |
+     |  ----------------------------------------------------------------------
+     |  Readonly properties defined here:
+     |
+     |  is_admin
+     |      Является ли пользователь администратором.
+     |
+     |  ----------------------------------------------------------------------
+     |  Data descriptors defined here:
+     |
+     |  __dict__
+     |      dictionary for instance variables
+     |
+     |  __weakref__
+     |      list of weak references to the object
+     |
+     |  ----------------------------------------------------------------------
+     |  Data and other attributes defined here:
+     |
+     |  __annotations__ = {&#x27;email&#x27;: &#x27;str&#x27;, &#x27;id&#x27;: &#x27;str&#x27;, &#x27;name&#x27;: &#x27;str&#x27;, &#x27;passwo...
+     |
+     |  __dataclass_fields__ = {&#x27;email&#x27;: Field(name=&#x27;email&#x27;,type=&#x27;str&#x27;,default...
+     |
+     |  __dataclass_params__ = _DataclassParams(init=True,repr=True,eq=True,or...
+     |
+     |  __hash__ = None
+     |
+     |  __match_args__ = (&#x27;name&#x27;, &#x27;email&#x27;, &#x27;password_hash&#x27;, &#x27;role&#x27;, &#x27;id&#x27;)
+     |
+     |  role = &#x27;client&#x27;
+
+    class Workspace(abc.ABC)
+     |  Workspace(name: &#x27;str&#x27;, price_per_hour: &#x27;float&#x27;, id: &#x27;str&#x27; = &lt;factory&gt;, description: &#x27;str&#x27; = &#x27;&#x27;) -&gt; None
+     |
+     |  Абстрактный класс бронируемого пространства коворкинга.
+     |
+     |  Method resolution order:
+     |      Workspace
+     |      abc.ABC
+     |      builtins.object
+     |
+     |  Methods defined here:
+     |
+     |  __eq__(self, other)
+     |      Return self==value.
+     |
+     |  __init__(self, name: &#x27;str&#x27;, price_per_hour: &#x27;float&#x27;, id: &#x27;str&#x27; = &lt;factory&gt;, description: &#x27;str&#x27; = &#x27;&#x27;) -&gt; None
+     |      Initialize self.  See help(type(self)) for accurate signature.
+     |
+     |  __repr__(self)
+     |      Return repr(self).
+     |
+     |  calculate_price(self, hours: &#x27;float&#x27;) -&gt; &#x27;float&#x27;
+     |      Рассчитывает стоимость бронирования за указанное число часов.
+     |
+     |  get_type(self) -&gt; &#x27;str&#x27;
+     |      Возвращает тип пространства.
+     |
+     |  to_dict(self) -&gt; &#x27;dict[str, Any]&#x27;
+     |      Сериализует пространство в словарь.
+     |
+     |  ----------------------------------------------------------------------
+     |  Data descriptors defined here:
+     |
+     |  __dict__
+     |      dictionary for instance variables
+     |
+     |  __weakref__
+     |      list of weak references to the object
+     |
+     |  ----------------------------------------------------------------------
+     |  Data and other attributes defined here:
+     |
+     |  __abstractmethods__ = frozenset({&#x27;calculate_price&#x27;, &#x27;get_type&#x27;})
+     |
+     |  __annotations__ = {&#x27;description&#x27;: &#x27;str&#x27;, &#x27;id&#x27;: &#x27;str&#x27;, &#x27;name&#x27;: &#x27;str&#x27;, &#x27;...
+     |
+     |  __dataclass_fields__ = {&#x27;description&#x27;: Field(name=&#x27;description&#x27;,type=&#x27;...
+     |
+     |  __dataclass_params__ = _DataclassParams(init=True,repr=True,eq=True,or...
+     |
+     |  __hash__ = None
+     |
+     |  __match_args__ = (&#x27;name&#x27;, &#x27;price_per_hour&#x27;, &#x27;id&#x27;, &#x27;description&#x27;)
+     |
+     |  description = &#x27;&#x27;
+
+    class WorkspaceFactory(builtins.object)
+     |  Фабрика создания пространств по типу.
+     |
+     |  Static methods defined here:
+     |
+     |  create(kind: &#x27;str&#x27;, **kwargs: &#x27;Any&#x27;) -&gt; &#x27;Workspace&#x27;
+     |      Создаёт переговорную или рабочее место по строковому типу.
+     |
+     |  from_dict(data: &#x27;dict[str, Any]&#x27;) -&gt; &#x27;Workspace&#x27;
+     |      Восстанавливает пространство из словаря (с полем type).
+     |
+     |  ----------------------------------------------------------------------
+     |  Data descriptors defined here:
+     |
+     |  __dict__
+     |      dictionary for instance variables
+     |
+     |  __weakref__
+     |      list of weak references to the object
+
+FUNCTIONS
+    hash_password(password: &#x27;str&#x27;) -&gt; &#x27;str&#x27;
+        Возвращает SHA-256 хеш пароля.
+
+    new_id() -&gt; &#x27;str&#x27;
+        Возвращает короткий уникальный идентификатор.
+
+FILE
+    coworking_core/models.py
+
+</pre></section><section id="coworking_core-validators"><h2>coworking_core.validators</h2><p class="sub">Валидаторы RegEx</p><pre>Python Library Documentation: module coworking_core.validators in coworking_core
+
+NAME
+    coworking_core.validators - Валидация пользовательского ввода с помощью регулярных выражений.
+
+FUNCTIONS
+    parse_date(value: &#x27;str&#x27;) -&gt; &#x27;date | None&#x27;
+        Разбирает дату в формате ДД.ММ.ГГГГ. Возвращает None при ошибке.
+
+    parse_duration(value: &#x27;str&#x27;) -&gt; &#x27;float | None&#x27;
+        Разбирает длительность в часах (допускается запятая).
+
+    parse_time(value: &#x27;str&#x27;) -&gt; &#x27;time | None&#x27;
+        Разбирает время в формате ЧЧ:ММ. Возвращает None при ошибке.
+
+    validate_email(value: &#x27;str&#x27;) -&gt; &#x27;tuple[bool, str]&#x27;
+        Проверяет email пользователя.
+
+    validate_name(value: &#x27;str&#x27;) -&gt; &#x27;tuple[bool, str]&#x27;
+        Проверяет имя пользователя.
+
+        Returns:
+            Кортеж (успех, код ошибки).
+
+    validate_password(value: &#x27;str&#x27;) -&gt; &#x27;tuple[bool, str]&#x27;
+        Проверяет пароль: не менее 6 символов, буква и цифра.
+
+DATA
+    DATE_RE = re.compile(&#x27;^\\d{2}\\.\\d{2}\\.\\d{4}$&#x27;)
+    EMAIL_RE = re.compile(&#x27;^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,...
+    NAME_RE = re.compile(&quot;^[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё\\s&#x27;-]{0,49}$&quot;)
+    PASSWORD_RE = re.compile(&#x27;^(?=.*[A-Za-zА-Яа-яЁё])(?=.*\\d).{6,}$&#x27;)
+    TIME_RE = re.compile(&#x27;^([01]\\d|2[0-3]):[0-5]\\d$&#x27;)
+
+FILE
+    coworking_core/validators.py
+
+</pre></section><section id="coworking_core-storage"><h2>coworking_core.storage</h2><p class="sub">Хранилище JSON / Pickle (Singleton)</p><pre>Python Library Documentation: module coworking_core.storage in coworking_core
+
+NAME
+    coworking_core.storage - Хранилище данных: Singleton, JSON-персистентность и pickle-резервные копии.
+
+CLASSES
+    builtins.object
+        StorageManager
+
+    class StorageManager(builtins.object)
+     |  StorageManager(data_dir: &#x27;str | Path | None&#x27; = None) -&gt; &quot;&#x27;StorageManager&#x27;&quot;
+     |
+     |  Синглтон-хранилище всех данных приложения.
+     |
+     |  Данные сохраняются в три JSON-файла в каталоге ``data``:
+     |  ``users.json``, ``workspaces.json``, ``bookings.json``.
+     |  Резервная копия состояния сохраняется в бинарный ``backup.pkl``.
+     |
+     |  Methods defined here:
+     |
+     |  __init__(self, data_dir: &#x27;str | Path | None&#x27; = None) -&gt; &#x27;None&#x27;
+     |      Initialize self.  See help(type(self)) for accurate signature.
+     |
+     |  add_workspace(self, workspace: &#x27;Workspace&#x27;) -&gt; &#x27;Workspace&#x27;
+     |      Добавляет пространство в хранилище.
+     |
+     |  authenticate(self, email: &#x27;str&#x27;, password: &#x27;str&#x27;) -&gt; &#x27;User | None&#x27;
+     |      Проверяет email и пароль. Возвращает пользователя или None.
+     |
+     |  cancel_booking(self, booking_id: &#x27;str&#x27;, user: &#x27;User&#x27;) -&gt; &#x27;Booking&#x27;
+     |      Отменяет бронирование (клиент — только своё и будущее, админ — любое).
+     |
+     |  create_backup(self) -&gt; &#x27;Path&#x27;
+     |      Создаёт бинарную резервную копию состояния в backup.pkl.
+     |
+     |  create_booking(self, user: &#x27;User&#x27;, workspace_id: &#x27;str&#x27;, booking_date: &#x27;date&#x27;, start_time: &#x27;time&#x27;, duration_hours: &#x27;float&#x27;) -&gt; &#x27;Booking&#x27;
+     |      Создаёт бронирование после проверки правил и конфликтов.
+     |
+     |  delete_workspace(self, workspace_id: &#x27;str&#x27;) -&gt; &#x27;None&#x27;
+     |      Удаляет пространство, если на него нет активных бронирований.
+     |
+     |  find_user_by_email(self, email: &#x27;str&#x27;) -&gt; &#x27;User | None&#x27;
+     |      Ищет пользователя по email.
+     |
+     |  get_all_bookings(self) -&gt; &#x27;list[Booking]&#x27;
+     |      Возвращает все бронирования.
+     |
+     |  get_user_bookings(self, user_id: &#x27;str&#x27;) -&gt; &#x27;list[Booking]&#x27;
+     |      Возвращает бронирования пользователя.
+     |
+     |  get_workspace(self, workspace_id: &#x27;str&#x27;) -&gt; &#x27;Workspace | None&#x27;
+     |      Возвращает пространство по id.
+     |
+     |  is_slot_free(self, workspace_id: &#x27;str&#x27;, booking_date: &#x27;date&#x27;, start_time: &#x27;time&#x27;, duration_hours: &#x27;float&#x27;) -&gt; &#x27;bool&#x27;
+     |      Проверяет отсутствие пересечений с активными бронированиями.
+     |
+     |  load(self) -&gt; &#x27;None&#x27;
+     |      Загружает данные из JSON-файлов; при первом запуске создаёт начальные.
+     |
+     |  register_user(self, name: &#x27;str&#x27;, email: &#x27;str&#x27;, password: &#x27;str&#x27;) -&gt; &#x27;User&#x27;
+     |      Регистрирует нового клиента после проверки полей.
+     |
+     |  restore_backup(self) -&gt; &#x27;None&#x27;
+     |      Восстанавливает состояние из backup.pkl.
+     |
+     |  save(self) -&gt; &#x27;None&#x27;
+     |      Сохраняет все данные в JSON-файлы.
+     |
+     |  update_user(self, user: &#x27;User&#x27;, name: &#x27;str | None&#x27; = None, password: &#x27;str | None&#x27; = None) -&gt; &#x27;User&#x27;
+     |      Обновляет имя и/или пароль пользователя.
+     |
+     |  update_workspace(self, workspace_id: &#x27;str&#x27;, **fields) -&gt; &#x27;Workspace&#x27;
+     |      Изменяет поля пространства.
+     |
+     |  ----------------------------------------------------------------------
+     |  Class methods defined here:
+     |
+     |  reset_instance() -&gt; &#x27;None&#x27;
+     |      Сбрасывает синглтон (используется в тестах).
+     |
+     |  ----------------------------------------------------------------------
+     |  Static methods defined here:
+     |
+     |  __new__(cls, data_dir: &#x27;str | Path | None&#x27; = None) -&gt; &quot;&#x27;StorageManager&#x27;&quot;
+     |      Create and return a new object.  See help(type) for accurate signature.
+     |
+     |  ----------------------------------------------------------------------
+     |  Data descriptors defined here:
+     |
+     |  __dict__
+     |      dictionary for instance variables
+     |
+     |  __weakref__
+     |      list of weak references to the object
+     |
+     |  ----------------------------------------------------------------------
+     |  Data and other attributes defined here:
+     |
+     |  __annotations__ = {&#x27;_instance&#x27;: &quot;&#x27;StorageManager | None&#x27;&quot;}
+
+DATA
+    WORKDAY_END = datetime.time(22, 0)
+    WORKDAY_START = datetime.time(8, 0)
+
+FILE
+    coworking_core/storage.py
+
+</pre></section><section id="coworking_core-logger"><h2>coworking_core.logger</h2><p class="sub">Журналирование с ротацией</p><pre>Python Library Documentation: module coworking_core.logger in coworking_core
+
+NAME
+    coworking_core.logger - Журналирование приложения с ротацией файлов.
+
+FUNCTIONS
+    get_logger(data_dir: &#x27;str | Path&#x27;) -&gt; &#x27;logging.Logger&#x27;
+        Возвращает логгер приложения с RotatingFileHandler в data/app.log.
+
+        Args:
+            data_dir: Каталог данных приложения.
+
+        Returns:
+            Настроенный логгер.
+
+DATA
+    LOGGER_NAME = &#x27;coworking&#x27;
+
+FILE
+    coworking_core/logger.py
+
+</pre></section><section id="services-export_service"><h2>services.export_service</h2><p class="sub">Экспорт Excel / Word / PDF</p><pre>Python Library Documentation: module services.export_service in services
+
+NAME
+    services.export_service - Экспорт данных: Excel-отчёт, Word-квитанция, PDF-билет и печать.
+
+FUNCTIONS
+    export_financial_report(storage, path: &#x27;str | Path | None&#x27; = None, lang: &#x27;str&#x27; = &#x27;ru&#x27;) -&gt; &#x27;Path&#x27;
+        Экспортирует глобальный финансовый отчёт в Excel.
+
+        В отчёт попадают активные бронирования. Заголовки выделены жирным,
+        все ячейки имеют границы, итоговая сумма считается формулой ``=SUM(...)``.
+
+    export_receipt_docx(booking: &#x27;Booking&#x27;, user: &#x27;User&#x27;, workspace: &#x27;Workspace | None&#x27;, path: &#x27;str | Path | None&#x27; = None, lang: &#x27;str&#x27; = &#x27;ru&#x27;) -&gt; &#x27;Path&#x27;
+        Формирует персонализированную Word-квитанцию о бронировании.
+
+    export_ticket_pdf(booking: &#x27;Booking&#x27;, user: &#x27;User&#x27;, workspace: &#x27;Workspace | None&#x27;, path: &#x27;str | Path | None&#x27; = None, lang: &#x27;str&#x27; = &#x27;ru&#x27;) -&gt; &#x27;Path&#x27;
+        Формирует PDF-билет бронирования с кириллическим шрифтом DejaVu.
+
+    open_file(path: &#x27;str | Path&#x27;) -&gt; &#x27;None&#x27;
+        Открывает файл в системной программе просмотра (для печати билета).
+
+DATA
+    BASE_DIR = PosixPath(&#x27;.&#x27;)
+    FONTS_DIR = PosixPath(&#x27;assets...
+    RESOURCE_DIR = PosixPath(&#x27;.&#x27;)
+
+FILE
+    services/export_service.py
+
+</pre></section><section id="services-i18n"><h2>services.i18n</h2><p class="sub">Локализация RU / EN</p><pre>Python Library Documentation: module services.i18n in services
+
+NAME
+    services.i18n - Локализация интерфейса: словари RU / EN и форматирование даты и валюты.
+
+FUNCTIONS
+    format_date(value: &#x27;date&#x27;, lang: &#x27;str&#x27;) -&gt; &#x27;str&#x27;
+        Форматирует дату с учётом языка.
+
+    format_datetime(value: &#x27;datetime&#x27;, lang: &#x27;str&#x27;) -&gt; &#x27;str&#x27;
+        Форматирует дату и время с учётом языка.
+
+    format_price(amount: &#x27;float&#x27;, lang: &#x27;str&#x27;) -&gt; &#x27;str&#x27;
+        Форматирует цену в BYN с учётом языка.
+
+    translate(lang: &#x27;str&#x27;, key: &#x27;str&#x27;, **kwargs) -&gt; &#x27;str&#x27;
+        Возвращает перевод строки по ключу.
+
+        Args:
+            lang: Код языка (ru/en).
+            key: Ключ строки.
+            **kwargs: Параметры подстановки.
+
+DATA
+    TRANSLATIONS = {&#x27;en&#x27;: {&#x27;admin.col.actions&#x27;: &#x27;Actions&#x27;, &#x27;admin.col.clie...
+    __annotations__ = {&#x27;TRANSLATIONS&#x27;: &#x27;dict[str, dict[str, str]]&#x27;}
+
+FILE
+    services/i18n.py
+
+</pre></section><section id="ui-login_view"><h2>ui.login_view</h2><p class="sub">Экран входа</p><pre>Python Library Documentation: module ui.login_view in ui
+
+NAME
+    ui.login_view - Экран входа и регистрации клиента.
+
+FUNCTIONS
+    login_view(state, mode: &#x27;str&#x27; = &#x27;login&#x27;) -&gt; &#x27;ft.Control&#x27;
+        Строит экран входа (mode=&#x27;login&#x27;) или регистрации (mode=&#x27;register&#x27;).
+
+FILE
+    ui/login_view.py
+
+</pre></section><section id="ui-client_view"><h2>ui.client_view</h2><p class="sub">Интерфейс клиента</p><pre>Python Library Documentation: module ui.client_view in ui
+
+NAME
+    ui.client_view - Интерфейс клиента: каталог, мои бронирования и профиль.
+
+FUNCTIONS
+    client_view(state, tab_index: &#x27;int&#x27; = 0) -&gt; &#x27;ft.Control&#x27;
+        Строит главный экран клиента с тремя вкладками.
+
+FILE
+    ui/client_view.py
+
+</pre></section><section id="ui-admin_view"><h2>ui.admin_view</h2><p class="sub">Интерфейс администратора</p><pre>Python Library Documentation: module ui.admin_view in ui
+
+NAME
+    ui.admin_view - Интерфейс администратора: пространства, отчёты и системные функции.
+
+FUNCTIONS
+    admin_view(state, tab_index: &#x27;int&#x27; = 0) -&gt; &#x27;ft.Control&#x27;
+        Строит главный экран администратора с тремя вкладками.
+
+FILE
+    ui/admin_view.py
+
+</pre></section><section id="main"><h2>main</h2><p class="sub">Точка входа</p><pre>Python Library Documentation: module main
+
+NAME
+    main - Точка входа приложения Coworking Booking (Flet 1.0+).
+
+DESCRIPTION
+    Запуск из PyCharm или терминала:
+        python main.py
+
+    Запуск в веб-режиме (например, в Docker):
+        COWORKING_WEB=1 python main.py
+
+CLASSES
+    builtins.object
+        AppState
+
+    class AppState(builtins.object)
+     |  AppState(page: &#x27;ft.Page&#x27;, storage: &#x27;StorageManager&#x27;) -&gt; &#x27;None&#x27;
+     |
+     |  Состояние сессии: страница, хранилище, язык и текущий пользователь.
+     |
+     |  Methods defined here:
+     |
+     |  __init__(self, page: &#x27;ft.Page&#x27;, storage: &#x27;StorageManager&#x27;) -&gt; &#x27;None&#x27;
+     |      Initialize self.  See help(type(self)) for accurate signature.
+     |
+     |  fmt_date(self, value) -&gt; &#x27;str&#x27;
+     |      Форматирует дату.
+     |
+     |  fmt_price(self, amount: &#x27;float&#x27;) -&gt; &#x27;str&#x27;
+     |      Форматирует цену в BYN.
+     |
+     |  logout(self) -&gt; &#x27;None&#x27;
+     |      Выходит из аккаунта.
+     |
+     |  rebuild(self) -&gt; &#x27;None&#x27;
+     |      Перестраивает текущий экран (после смены языка).
+     |
+     |  set_lang(self, lang: &#x27;str&#x27;) -&gt; &#x27;None&#x27;
+     |      Меняет язык интерфейса и перестраивает текущий экран.
+     |
+     |  show_admin(self, tab_index: &#x27;int&#x27; = 0) -&gt; &#x27;None&#x27;
+     |      Показывает интерфейс администратора.
+     |
+     |  show_client(self, tab_index: &#x27;int&#x27; = 0) -&gt; &#x27;None&#x27;
+     |      Показывает интерфейс клиента.
+     |
+     |  show_login(self, mode: &#x27;str | None&#x27; = None) -&gt; &#x27;None&#x27;
+     |      Показывает экран входа или регистрации.
+     |
+     |  t(self, key: &#x27;str&#x27;, **kwargs) -&gt; &#x27;str&#x27;
+     |      Переводит строку на текущий язык.
+     |
+     |  ----------------------------------------------------------------------
+     |  Data descriptors defined here:
+     |
+     |  __dict__
+     |      dictionary for instance variables
+     |
+     |  __weakref__
+     |      list of weak references to the object
+
+FUNCTIONS
+    main(page: &#x27;ft.Page&#x27;) -&gt; &#x27;None&#x27;
+        Инициализирует страницу Flet и показывает экран входа.
+
+FILE
+    main.py
+
+</pre></section>
+</body>
+</html>
